@@ -16,3 +16,4 @@ coverage/
 *.log
 storage/*.db
 storage/models/*.joblib
+backend/storage/
