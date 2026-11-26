@@ -2,19 +2,21 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { ShieldAlert, Lock, User, AlertCircle, ArrowRight } from 'lucide-react';
+import { ShieldAlert, Lock, User, AlertCircle, ArrowRight, Database } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('Admin123!');
   const [error, setError] = useState<string | null>(null);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, enterDemoMode } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setBackendUnavailable(false);
     setLoading(true);
 
     try {
@@ -26,8 +28,8 @@ export const LoginPage: React.FC = () => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       });
 
-      const { access_token, role } = res.data;
-      
+      const { access_token } = res.data;
+
       // Fetch user profile
       const userRes = await api.get('/auth/me', {
         headers: { Authorization: `Bearer ${access_token}` },
@@ -36,18 +38,31 @@ export const LoginPage: React.FC = () => {
       login(access_token, userRes.data);
       navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Authentication failed. Please check credentials.');
+      if (!err.response || err.response.status >= 500) {
+        setBackendUnavailable(true);
+        setError(
+          'Backend API is currently unreachable. You can enter Demo Preview Mode to explore the SOC console with sample data.'
+        );
+      } else {
+        setError(err.response?.data?.detail || 'Authentication failed. Please check credentials.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  const handleEnterDemo = () => {
+    enterDemoMode();
+    navigate('/');
+  };
+
   return (
     <div className="min-h-screen bg-[#060a12] flex items-center justify-center p-4 relative overflow-hidden font-sans">
-      {/* Dynamic ambient cyber grid background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-[#060a12] to-[#060a12] pointer-events-none" />
+      {/* Animated cyber grid background */}
+      <div className="absolute inset-0 cyber-grid pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/25 via-[#060a12] to-[#060a12] pointer-events-none" />
 
-      <div className="relative w-full max-w-md bg-[#0a101f] border border-slate-800 rounded-xl shadow-2xl p-8 backdrop-blur-md">
+      <div className="relative w-full max-w-md bg-[#0a101f] border border-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
         <div className="flex flex-col items-center text-center mb-8">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 mb-4 border border-cyan-400/30">
             <ShieldAlert className="w-8 h-8 text-white" />
@@ -58,11 +73,19 @@ export const LoginPage: React.FC = () => {
           <p className="text-xs text-slate-400 mt-1 max-w-xs font-mono">
             Intelligent Threat Detection. Explainable Security. Digital Trust.
           </p>
+          <div className="mt-2 flex items-center space-x-2">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-400 border border-cyan-800/50 font-mono font-bold">
+              v1.0 PRODUCTION
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800 font-mono">
+              UNSW-NB15 · SHAP · SHA-256
+            </span>
+          </div>
         </div>
 
         {error && (
-          <div className="mb-6 p-3 rounded-lg bg-red-950/50 border border-red-500/40 flex items-center space-x-3 text-red-200 text-xs">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400" />
+          <div className="mb-5 p-3 rounded-lg bg-red-950/50 border border-red-500/40 flex items-start space-x-3 text-red-200 text-xs">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -106,7 +129,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5">
             <button
               type="submit"
               disabled={loading}
@@ -121,16 +144,34 @@ export const LoginPage: React.FC = () => {
                 </>
               )}
             </button>
+
+            {backendUnavailable && (
+              <button
+                type="button"
+                onClick={handleEnterDemo}
+                className="w-full py-2.5 px-4 rounded-lg bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-200 font-medium text-xs flex items-center justify-center space-x-2 transition"
+              >
+                <Database className="w-4 h-4 text-amber-400" />
+                <span>Enter Demo Preview Mode (Offline Sample Data)</span>
+              </button>
+            )}
           </div>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-slate-800/80 text-center">
+        <div className="mt-8 pt-6 border-t border-slate-800/80 text-center space-y-2">
           <p className="text-xs text-slate-500 font-mono">
-            Default Demo Credentials: <span className="text-cyan-400">admin</span> / <span className="text-cyan-400">Admin123!</span>
+            Default Demo Credentials: <span className="text-cyan-400">admin</span> /{' '}
+            <span className="text-cyan-400">Admin123!</span>
           </p>
+          <button
+            type="button"
+            onClick={handleEnterDemo}
+            className="text-[11px] font-mono text-slate-400 hover:text-cyan-400 underline transition"
+          >
+            Preview SOC Console in Demo Data Mode
+          </button>
         </div>
       </div>
     </div>
   );
 };
-

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   ShieldAlert,
@@ -13,10 +13,7 @@ import {
   Settings,
   LogOut,
   Menu,
-  X,
-  Crosshair,
-  User as UserIcon,
-  Bell
+  Crosshair
 } from 'lucide-react';
 
 const navItems = [
@@ -33,9 +30,15 @@ const navItems = [
 ];
 
 export const DashboardLayout: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, isDemoSession, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const getPageTitle = () => {
     const item = navItems.find((n) => n.path === location.pathname);
@@ -143,16 +146,28 @@ export const DashboardLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-slate-300 font-mono text-[11px]">CORE ENGINE ONLINE</span>
-            </div>
+            <span className="hidden md:block text-[11px] font-mono text-slate-500">
+              {currentTime.toLocaleTimeString()} UTC+5:30
+            </span>
+            {isDemoSession ? (
+              <div className="flex items-center space-x-2 bg-amber-950/60 border border-amber-600/40 px-3 py-1 rounded-full text-xs">
+                <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span className="text-amber-200 font-mono text-[11px]">DEMO DATA MODE</span>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full text-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="text-slate-300 font-mono text-[11px]">CORE ENGINE ONLINE</span>
+              </div>
+            )}
           </div>
         </header>
 
         {/* Main View Container */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#070b14]">
-          <Outlet />
+          <div className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
