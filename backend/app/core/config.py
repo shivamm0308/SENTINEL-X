@@ -13,6 +13,34 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "sentinel-x-super-secret-key-change-in-production-2026-sha256"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+    PASSWORD_RESET_EXPIRE_MINUTES: int = 30
+
+    # Application URLs
+    FRONTEND_URL: str = "http://localhost:5173"
+    BACKEND_URL: str = "http://127.0.0.1:8000"
+
+    @field_validator("FRONTEND_URL", "BACKEND_URL", mode="before")
+    @classmethod
+    def validate_http_url(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = v.strip().rstrip("/")
+            if not (v.startswith("http://") or v.startswith("https://")):
+                raise ValueError("URL must start with http:// or https://")
+        return v
+
+    # Google OAuth 2.0 / OpenID Connect
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = ""
+
+    # SMTP Email Settings (for Password Reset)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_FROM_NAME: str = "SENTINEL-X Security"
+    SMTP_USE_TLS: bool = True
 
     # Database (Render/Heroku may provide postgres:// which SQLAlchemy 2.0 rejects)
     DATABASE_URL: str = "sqlite:///./storage/sentinel_x.db"

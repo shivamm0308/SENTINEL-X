@@ -23,7 +23,8 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('sentinel_token');
       localStorage.removeItem('sentinel_user');
-      if (window.location.pathname !== '/login') {
+      const publicAuthRoutes = ['/login', '/auth/callback', '/forgot-password', '/reset-password'];
+      if (!publicAuthRoutes.includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }

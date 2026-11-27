@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 
@@ -26,12 +26,30 @@ class UserOut(BaseModel):
     username: str
     full_name: Optional[str]
     role: str
+    auth_provider: Optional[str] = "local"
     is_active: bool
     created_at: datetime
     last_login: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+
+class GoogleTokenRequest(BaseModel):
+    id_token: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordVerifyRequest(BaseModel):
+    token: str
+
+
+class ResetPasswordConfirmRequest(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=8, max_length=128)
+    confirm_password: str = Field(..., min_length=8, max_length=128)
 
 # Event & Prediction Schemas
 class SecurityEventCreate(BaseModel):

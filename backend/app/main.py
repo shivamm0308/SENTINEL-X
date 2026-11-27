@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 import time
 
 from app.core.config import settings
-from app.database.session import engine, Base, get_db
+from app.database.session import engine, Base, get_db, ensure_auth_schema_columns
 from app.api.v1 import (
     auth_endpoints,
     events_endpoints,
@@ -17,6 +17,7 @@ from app.api.v1 import (
 
 # Initialize database schema tables
 Base.metadata.create_all(bind=engine)
+ensure_auth_schema_columns()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

@@ -4,6 +4,7 @@ export interface User {
   username: string;
   full_name?: string;
   role: 'admin' | 'analyst';
+  auth_provider?: string;
   is_active: boolean;
   created_at: string;
   last_login?: string;
