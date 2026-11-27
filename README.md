@@ -223,4 +223,4 @@ SENTINEL-X supports a built-in **Demo Preview Mode** for presentations, UI walkt
 - Live packet capture (PCAP) stream ingestion and Syslog/SIEM webhook connectors
 - Automated multi-class attack family classification beyond binary/anomaly scoring
 - Exportable PDF/JSON forensic case reports from the Investigation Workspace
-- Multi-tenant workspace support and scheduled model drift monitoring
+- Multi-tenant workspace support and scheduled model drift monitorings
